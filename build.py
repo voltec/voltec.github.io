@@ -30,7 +30,9 @@ footer{margin-top:3em;color:var(--mut);font-size:.9rem}
 APPS = [("lockbar", "Lockbar", {"en": "Find sensitive photos on your iPhone and lock them in an encrypted vault.",
                                 "ru": "Находит чувствительные фото на iPhone и прячет их в зашифрованный сейф."}),
         ("couchdial", "Couchdial", {"en": "A player for your own IPTV playlists on iPhone, iPad and Apple TV.",
-                                    "ru": "Плеер для ваших IPTV-плейлистов на iPhone, iPad и Apple TV."})]
+                                    "ru": "Плеер для ваших IPTV-плейлистов на iPhone, iPad и Apple TV."}),
+        ("robocat", "Robocat", {"en": "A cat face for toddlers that answers every touch, on iPad and iPhone.",
+                                "ru": "Мордочка котика для малышей, которая отвечает на каждое касание, на iPad и iPhone."})]
 
 T = {  # UI strings
     "en": {"privacy": "Privacy Policy", "support": "Support", "home": "Home", "lang": "Русский", "eff": "Effective"},
@@ -359,6 +361,107 @@ def couchdial():
     page("couchdial/ru/support", "ru", f"Поддержка {A}", support_ru, "couchdial", "support")
 
 
+def robocat():
+    A = "Robocat"
+    eff = {"en": "December 3, 2026", "ru": "3 декабря 2026"}
+    privacy_en = f"""<h1>{A} Privacy Policy</h1><p class="mut">Effective {eff['en']}</p>
+<p>{A} (on the home screen: "Kitty Cat") is made by {DEVELOPER} ("we"). It is a toy for small children: a cat face on iPad and iPhone that reacts to touch. This policy explains what the app does with information.</p>
+<h2>The short version</h2><ul>
+<li>The app <b>collects no data at all</b>: nothing about you, your child or your device.</li>
+<li>It never connects to the internet. There are no accounts, ads, purchases, analytics or tracking, and no third-party code.</li>
+<li>The only thing it remembers is the cat colour last chosen, and only on the device.</li></ul>
+<h2>What the app does on the device</h2>
+<p>The app draws the cat, plays short sounds that are built into the app and vibrates gently on iPhone. It does not use the camera, microphone, location, contacts, photos or any other personal data on the device, and it asks for no permissions.</p>
+<p><b>Saved setting.</b> The app saves one setting, the chosen cat colour, in its own storage on the device. No one else can see it. Deleting the app deletes it.</p>
+<h2>Network connections</h2>
+<p>The app does not connect to any server, ours or anyone else's. Nothing is sent off the device.</p>
+<h2>Crash reports</h2>
+<p>If you have chosen in iOS Settings to share analytics with app developers, Apple may provide us with anonymous crash reports and performance data. They contain no personal information. You can turn this off in Settings → Privacy &amp; Security → Analytics &amp; Improvements.</p>
+<h2>Children</h2>
+<p>The app is made for young children and is listed in the App Store Kids Category. Because it collects no data, it collects no personal information from children. It contains no links out of the app, no ads and no purchases. This policy is written to meet the Children's Online Privacy Protection Act (COPPA), the GDPR and similar laws.</p>
+<h2>Your choices and rights</h2>
+<p>We hold no personal data about you or your child, so there is nothing for us to access, correct, port or erase. To remove the saved colour, delete the app. If you are in the EU/EEA, the UK or another region with data-protection laws, you can still contact us with any question.</p>
+<h2>Contact</h2><p>{DEVELOPER} · {mail()}</p>
+<p>If you email us, we use your message and address only to answer you and delete the conversation when it is no longer needed.</p>
+<h2>Changes</h2><p>If the app ever changes in a way that affects privacy, we will update this page and the date above before that version is released. We will never start collecting data from children.</p>"""
+
+    privacy_ru = f"""<h1>Политика конфиденциальности {A}</h1><p class="mut">Действует с {eff['ru']}</p>
+<p>{A} (на экране «Домой» — «Котик») разрабатывает {DEVELOPER} («мы»). Это игрушка для маленьких детей: мордочка котика на iPad и iPhone, которая отвечает на касания. Эта политика объясняет, что приложение делает с информацией.</p>
+<h2>Коротко</h2><ul>
+<li>Приложение <b>не собирает никаких данных</b>: ни о вас, ни о ребёнке, ни об устройстве.</li>
+<li>Оно не выходит в интернет. Нет аккаунтов, рекламы, покупок, аналитики и отслеживания, нет стороннего кода.</li>
+<li>Приложение запоминает только последний выбранный цвет котика, и только на устройстве.</li></ul>
+<h2>Что приложение делает на устройстве</h2>
+<p>Приложение рисует котика, проигрывает короткие встроенные звуки и мягко вибрирует на iPhone. Оно не использует камеру, микрофон, геолокацию, контакты, фото и другие личные данные на устройстве и не запрашивает никаких разрешений.</p>
+<p><b>Сохранённая настройка.</b> Приложение хранит одну настройку — выбранный цвет котика — в собственном хранилище на устройстве. Никто другой её не видит. При удалении приложения она удаляется.</p>
+<h2>Сетевые подключения</h2>
+<p>Приложение не подключается ни к каким серверам, ни нашим, ни чужим. С устройства ничего не отправляется.</p>
+<h2>Отчёты о сбоях</h2>
+<p>Если в Настройках iOS вы разрешили делиться аналитикой с разработчиками, Apple может передавать нам анонимные отчёты о сбоях и производительности. Личной информации в них нет. Отключить это можно в Настройки → Конфиденциальность и безопасность → Аналитика и улучшения.</p>
+<h2>Дети</h2>
+<p>Приложение сделано для маленьких детей и размещено в категории App Store «Дети». Оно не собирает данных, а значит, не собирает и личную информацию детей. В нём нет ссылок наружу, рекламы и покупок. Политика составлена с учётом COPPA, GDPR и похожих законов.</p>
+<h2>Ваш выбор и права</h2>
+<p>У нас нет персональных данных о вас и ребёнке, поэтому нам нечего показывать, исправлять, переносить или стирать. Чтобы удалить сохранённый цвет, удалите приложение. Если вы находитесь в ЕС/ЕЭЗ, Великобритании или другом регионе с законами о защите данных, вы всё равно можете написать нам с любым вопросом.</p>
+<h2>Связь</h2><p>{DEVELOPER} · {mail()}</p>
+<p>Если вы напишете нам, мы используем ваше письмо и адрес только чтобы ответить и удаляем переписку, когда она больше не нужна.</p>
+<h2>Изменения</h2><p>Если приложение когда-нибудь изменится так, что это коснётся конфиденциальности, мы обновим эту страницу и дату выше до выхода такой версии. Мы никогда не начнём собирать данные детей.</p>"""
+
+    support_en = f"""<h1>{A} Support</h1>
+<p>{A} is a cat face for toddlers on iPad and iPhone. The cat answers every touch with a face, a sound and, on iPhone, a gentle vibration. There is no text to read, nothing to win or lose, and no ads or purchases.</p>
+<p><b>Contact:</b> {mail()}. We usually reply within 2 business days.</p>
+<h2>What the cat does</h2><ul>
+<li><b>Ear:</b> giggles. Keep tickling and the laugh grows; both ears in turn make the ears dance.</li>
+<li><b>Eye:</b> surprised.</li>
+<li><b>Cheek:</b> happy and purring; both cheeks in turn make it shy.</li>
+<li><b>Hold the nose:</b> "a-a-a… achoo!"</li>
+<li><b>Pet it</b> (move a finger across the face): it closes its eyes, purrs and sends up little hearts.</li>
+<li><b>Lots of fast taps</b> make it grumpy for a moment; petting calms it.</li>
+<li><b>Left alone</b>, it gets a little sad and then falls asleep. Touch it to wake it up.</li></ul>
+<h2>Changing the colour</h2>
+<p>Tap or pull the small tab at the edge of the screen and choose one of six cats: black, ginger, grey, white, cream or blue. The panel closes by itself after 10 seconds. The choice is remembered.</p>
+<h2>Tips for parents</h2><ul>
+<li><b>Sound:</b> the cat plays sound even when the iPhone or iPad is set to silent. Use the volume buttons to make it quieter.</li>
+<li><b>Keep your child in the app:</b> turn on <b>Guided Access</b> in Settings → Accessibility → Guided Access, open {A} and triple-click the side (or Home) button. Triple-click again and enter your code to leave.</li>
+<li><b>Screen time:</b> you can set a time limit for the app in Settings → Screen Time → App Limits.</li></ul>
+<h2>Frequently asked questions</h2>
+<p><b>Does the app need the internet?</b><br>No. It works fully offline and never connects to the internet.</p>
+<p><b>Does it collect anything about my child?</b><br>No. Read the <a href="{SITE}/robocat/privacy/">privacy policy</a>. Short version: no data at all.</p>
+<p><b>There is no sound.</b><br>Turn the volume up with the volume buttons, and check that the device is not connected to Bluetooth headphones or a speaker you didn't expect.</p>
+<p><b>Is it free?</b><br>Yes, completely. No ads, no purchases, no subscriptions.</p>
+<h2>Reporting a problem</h2>
+<p>Email {mail()} with your device model, iOS or iPadOS version and app version, and what happened.</p>"""
+
+    support_ru = f"""<h1>Поддержка {A}</h1>
+<p>{A} («Котик») — мордочка котика для малышей на iPad и iPhone. Котик отвечает на каждое касание мимикой, звуком и, на iPhone, лёгкой вибрацией. В нём нечего читать, нельзя выиграть или проиграть, нет рекламы и покупок.</p>
+<p><b>Связь:</b> {mail()}. Обычно отвечаем в течение 2 рабочих дней.</p>
+<h2>Что делает котик</h2><ul>
+<li><b>Ушко:</b> хихикает. Если щекотать дальше, смех становится громче; если трогать ушки по очереди, они пляшут.</li>
+<li><b>Глаз:</b> удивляется.</li>
+<li><b>Щёчка:</b> радуется и мурчит; если трогать щёчки по очереди, смущается.</li>
+<li><b>Подержать палец на носике:</b> «а-а-а… апчхи!»</li>
+<li><b>Погладить</b> (провести пальцем по мордочке): закрывает глаза, мурчит и пускает сердечки.</li>
+<li><b>Много быстрых тапов</b> ненадолго его сердят; поглаживание успокаивает.</li>
+<li><b>Если его оставить одного,</b> он немного грустит, а потом засыпает. Коснитесь, чтобы разбудить.</li></ul>
+<h2>Как сменить цвет</h2>
+<p>Нажмите или потяните язычок у края экрана и выберите одного из шести котиков: чёрного, рыжего, серого, белого, кремового или голубого. Панель сама закрывается через 10 секунд. Выбор запоминается.</p>
+<h2>Советы родителям</h2><ul>
+<li><b>Звук:</b> котик звучит, даже если iPhone или iPad в беззвучном режиме. Сделать тише можно кнопками громкости.</li>
+<li><b>Чтобы ребёнок не вышел из приложения,</b> включите <b>Гид-доступ</b> в Настройки → Универсальный доступ → Гид-доступ, откройте {A} и трижды нажмите боковую кнопку (или «Домой»). Чтобы выйти, снова трижды нажмите и введите код.</li>
+<li><b>Экранное время:</b> ограничение на приложение можно задать в Настройки → Экранное время → Лимиты приложений.</li></ul>
+<h2>Частые вопросы</h2>
+<p><b>Нужен ли интернет?</b><br>Нет. Приложение полностью работает без сети и никогда не выходит в интернет.</p>
+<p><b>Собирает ли оно что-нибудь о ребёнке?</b><br>Нет. Прочитайте <a href="{SITE}/robocat/ru/privacy/">политику конфиденциальности</a>. Коротко: никаких данных.</p>
+<p><b>Нет звука.</b><br>Прибавьте громкость кнопками и проверьте, не подключены ли Bluetooth-наушники или колонка.</p>
+<p><b>Это бесплатно?</b><br>Да, полностью. Без рекламы, покупок и подписок.</p>
+<h2>Сообщить о проблеме</h2>
+<p>Напишите на {mail()} модель устройства, версию iOS или iPadOS и версию приложения, и что произошло.</p>"""
+
+    page("robocat/privacy", "en", f"{A} Privacy Policy", privacy_en, "robocat", "privacy")
+    page("robocat/ru/privacy", "ru", f"Политика конфиденциальности {A}", privacy_ru, "robocat", "privacy")
+    page("robocat/support", "en", f"{A} Support", support_en, "robocat", "support")
+    page("robocat/ru/support", "ru", f"Поддержка {A}", support_ru, "robocat", "support")
+
+
 def home():
     items = "".join(f'<li><a href="/{slug}/support/">{e(name)}</a> <span class="mut">— {e(desc["en"])}</span></li>'
                     for slug, name, desc in APPS)
@@ -372,6 +475,7 @@ if __name__ == "__main__":
         SUPPORT_EMAIL = "support-email-not-set@example.invalid"
     lockbar()
     couchdial()
+    robocat()
     home()
     (ROOT / ".nojekyll").write_text("")
     print("built")

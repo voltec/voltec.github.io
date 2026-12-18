@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the static site: one folder per app (/lockbar/privacy, /lockbar/support, en + ru).
+"""Builds the static site: one folder per app (/lockbar/privacy, /lockbar/support, en + ru, some also de).
 
 Usage: python3 build.py            # writes the pages next to this file
        python3 build.py --publish  # same, but refuses to run while SUPPORT_EMAIL is empty
@@ -32,12 +32,16 @@ APPS = [("lockbar", "Lockbar", {"en": "Find sensitive photos on your iPhone and 
         ("couchdial", "Couchdial", {"en": "A player for your own IPTV playlists on iPhone, iPad and Apple TV.",
                                     "ru": "Плеер для ваших IPTV-плейлистов на iPhone, iPad и Apple TV."}),
         ("robocat", "Robocat", {"en": "A cat face for toddlers that answers every touch, on iPad and iPhone.",
-                                "ru": "Мордочка котика для малышей, которая отвечает на каждое касание, на iPad и iPhone."})]
+                                "ru": "Мордочка котика для малышей, которая отвечает на каждое касание, на iPad и iPhone."}),
+        ("peelaboo", "Peelaboo", {"en": "A seek-and-find picture game for toddlers on iPad and iPhone.",
+                                  "ru": "Игра-искалка с картинками для малышей на iPad и iPhone."})]
 
 T = {  # UI strings
-    "en": {"privacy": "Privacy Policy", "support": "Support", "home": "Home", "lang": "Русский", "eff": "Effective"},
-    "ru": {"privacy": "Политика конфиденциальности", "support": "Поддержка", "home": "Главная", "lang": "English", "eff": "Действует с"},
+    "en": {"privacy": "Privacy Policy", "support": "Support", "home": "Home", "eff": "Effective"},
+    "ru": {"privacy": "Политика конфиденциальности", "support": "Поддержка", "home": "Главная", "eff": "Действует с"},
+    "de": {"privacy": "Datenschutzerklärung", "support": "Support", "home": "Startseite", "eff": "Gültig ab"},
 }
+LANG_NAMES = {"en": "English", "ru": "Русский", "de": "Deutsch"}  # language switch links
 
 
 def e(s):
@@ -48,15 +52,14 @@ def mail():
     return f'<a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a>'
 
 
-def page(path, lang, title, body, app=None, kind=None):
-    """path: folder relative to ROOT; writes index.html."""
+def page(path, lang, title, body, app=None, kind=None, langs=("en", "ru")):
+    """path: folder relative to ROOT; writes index.html. langs: the app's languages, for the switch links."""
     base = f"/{app}" if app else ""
-    other = "ru" if lang == "en" else "en"
-    prefix = lambda l: base + ("/ru" if l == "ru" else "")
+    prefix = lambda l: base + ("" if l == "en" else f"/{l}")
     if app:
         nav = (f'<a href="{prefix(lang)}/privacy/"{" class=on" if kind == "privacy" else ""}>{T[lang]["privacy"]}</a>'
                f'<a href="{prefix(lang)}/support/"{" class=on" if kind == "support" else ""}>{T[lang]["support"]}</a>'
-               f'<a href="{prefix(other)}/{kind}/">{T[lang]["lang"]}</a>')
+               + "".join(f'<a href="{prefix(l)}/{kind}/">{LANG_NAMES[l]}</a>' for l in langs if l != lang))
     else:
         nav = ""
     out = ROOT / path
@@ -462,6 +465,149 @@ def robocat():
     page("robocat/ru/support", "ru", f"Поддержка {A}", support_ru, "robocat", "support")
 
 
+def peelaboo():
+    A = "Peelaboo"
+    eff = {"en": "December 19, 2026", "ru": "19 декабря 2026", "de": "19. Dezember 2026"}
+    langs = ("en", "de", "ru")
+    privacy_en = f"""<h1>{A} Privacy Policy</h1><p class="mut">Effective {eff['en']}</p>
+<p>{A} is made by {DEVELOPER} ("we"). It is a seek-and-find picture game for children from 2 years old on iPad and iPhone. This policy explains what the app does with information.</p>
+<h2>The short version</h2><ul>
+<li>The app <b>collects no data at all</b>: nothing about you, your child or your device.</li>
+<li>There are no accounts, ads, purchases, analytics or tracking, and no third-party code. The game makes no network requests: all pictures and sounds are inside the app.</li>
+<li>Your child's progress stays only on the device.</li></ul>
+<h2>What the app does on the device</h2>
+<p>The app shows painted scenes, plays voices and sounds that are built into the app and responds to touch. It does not use the camera, microphone, location, contacts, photos or any other personal data on the device, and it asks for no permissions.</p>
+<p><b>Saved progress.</b> The app saves your child's progress in the scenes and a few game settings in its own storage on the device. No one else can see them. Deleting the app deletes them.</p>
+<h2>Network connections</h2>
+<p>The game does not connect to any server, ours or anyone else's. Nothing is sent off the device. If a later version offers more scene packs, they will be downloaded from Apple's servers through the App Store, like an app update. Such downloads contain only pictures and sounds and carry no personal data.</p>
+<h2>Crash reports</h2>
+<p>If you have chosen in iOS Settings to share analytics with app developers, Apple may provide us with anonymous crash reports and performance data. They contain no personal information. You can turn this off in Settings → Privacy &amp; Security → Analytics &amp; Improvements.</p>
+<h2>Children</h2>
+<p>The app is made for young children and for the App Store Kids Category. Because it collects no data, it collects no personal information from children. It contains no ads and no purchases. This policy is written to meet the Children's Online Privacy Protection Act (COPPA), the GDPR (including its rules for children) and similar laws.</p>
+<h2>Your choices and rights</h2>
+<p>We hold no personal data about you or your child, so there is nothing for us to access, correct, port or erase. To remove the saved progress, delete the app. If you are in the EU/EEA, the UK or another region with data-protection laws, you can still contact us with any question.</p>
+<h2>Contact</h2><p>{DEVELOPER} · {mail()}</p>
+<p>If you email us, we use your message and address only to answer you and delete the conversation when it is no longer needed.</p>
+<h2>Changes</h2><p>If the app ever changes in a way that affects privacy, we will update this page and the date above before that version is released. We will never start collecting data from children.</p>"""
+
+    privacy_de = f"""<h1>Datenschutzerklärung für {A}</h1><p class="mut">Gültig ab {eff['de']}</p>
+<p>{A} wird von {DEVELOPER} („wir“) entwickelt. Es ist ein Suchspiel mit gemalten Bildern für Kinder ab 2 Jahren auf iPad und iPhone. Diese Erklärung beschreibt, was die App mit Informationen macht.</p>
+<h2>Kurz gesagt</h2><ul>
+<li>Die App <b>erhebt überhaupt keine Daten</b>: nichts über Sie, Ihr Kind oder Ihr Gerät.</li>
+<li>Es gibt keine Konten, keine Werbung, keine Käufe, keine Analyse, kein Tracking und keinen Code von Drittanbietern. Das Spiel stellt keine Netzwerkanfragen: Alle Bilder und Töne sind in der App enthalten.</li>
+<li>Der Spielfortschritt Ihres Kindes bleibt nur auf dem Gerät.</li></ul>
+<h2>Was die App auf dem Gerät macht</h2>
+<p>Die App zeigt gemalte Szenen, spielt Stimmen und Geräusche ab, die in der App enthalten sind, und reagiert auf Berührungen. Sie verwendet weder Kamera, Mikrofon, Standort, Kontakte, Fotos noch andere persönliche Daten auf dem Gerät und fragt nach keinen Berechtigungen.</p>
+<p><b>Gespeicherter Fortschritt.</b> Die App speichert den Fortschritt Ihres Kindes in den Szenen und einige Spieleinstellungen in ihrem eigenen Speicher auf dem Gerät. Niemand sonst kann sie sehen. Wenn Sie die App löschen, werden sie mitgelöscht.</p>
+<h2>Netzwerkverbindungen</h2>
+<p>Das Spiel verbindet sich mit keinem Server, weder mit unserem noch mit einem anderen. Nichts verlässt das Gerät. Falls eine spätere Version weitere Szenenpakete anbietet, werden sie wie ein App-Update über den App Store von Apples Servern geladen. Solche Downloads enthalten nur Bilder und Töne und übertragen keine personenbezogenen Daten.</p>
+<h2>Absturzberichte</h2>
+<p>Wenn Sie in den iOS-Einstellungen zugestimmt haben, Analysedaten mit App-Entwicklern zu teilen, kann Apple uns anonyme Absturzberichte und Leistungsdaten bereitstellen. Sie enthalten keine personenbezogenen Daten. Sie können das unter Einstellungen → Datenschutz &amp; Sicherheit → Analyse &amp; Verbesserungen ausschalten.</p>
+<h2>Kinder</h2>
+<p>Die App ist für kleine Kinder und für die Kategorie „Kinder“ im App Store gemacht. Da sie keine Daten erhebt, erhebt sie auch keine personenbezogenen Daten von Kindern. Sie enthält keine Werbung und keine Käufe. Diese Erklärung berücksichtigt den Children's Online Privacy Protection Act (COPPA), die DSGVO (einschließlich ihrer Regeln für Kinder) und ähnliche Gesetze.</p>
+<h2>Ihre Wahlmöglichkeiten und Rechte</h2>
+<p>Wir haben keine personenbezogenen Daten über Sie oder Ihr Kind, daher gibt es für uns nichts einzusehen, zu berichtigen, zu übertragen oder zu löschen. Um den gespeicherten Fortschritt zu entfernen, löschen Sie die App. Wenn Sie in der EU/im EWR, im Vereinigten Königreich oder in einer anderen Region mit Datenschutzgesetzen leben, können Sie uns trotzdem mit jeder Frage schreiben.</p>
+<h2>Kontakt</h2><p>{DEVELOPER} · {mail()}</p>
+<p>Wenn Sie uns schreiben, verwenden wir Ihre Nachricht und Adresse nur, um Ihnen zu antworten, und löschen die Unterhaltung, sobald sie nicht mehr benötigt wird.</p>
+<h2>Änderungen</h2><p>Sollte sich die App einmal so ändern, dass der Datenschutz betroffen ist, aktualisieren wir diese Seite und das Datum oben, bevor diese Version erscheint. Wir werden niemals beginnen, Daten von Kindern zu erheben.</p>"""
+
+    privacy_ru = f"""<h1>Политика конфиденциальности {A}</h1><p class="mut">Действует с {eff['ru']}</p>
+<p>{A} разрабатывает {DEVELOPER} («мы»). Это игра-искалка с рисованными картинками для детей от 2 лет на iPad и iPhone. Эта политика объясняет, что приложение делает с информацией.</p>
+<h2>Коротко</h2><ul>
+<li>Приложение <b>не собирает никаких данных</b>: ни о вас, ни о ребёнке, ни об устройстве.</li>
+<li>Нет аккаунтов, рекламы, покупок, аналитики и отслеживания, нет стороннего кода. Игра не делает сетевых запросов: все картинки и звуки находятся внутри приложения.</li>
+<li>Прогресс ребёнка хранится только на устройстве.</li></ul>
+<h2>Что приложение делает на устройстве</h2>
+<p>Приложение показывает рисованные сцены, проигрывает встроенные голоса и звуки и отвечает на касания. Оно не использует камеру, микрофон, геолокацию, контакты, фото и другие личные данные на устройстве и не запрашивает никаких разрешений.</p>
+<p><b>Сохранённый прогресс.</b> Приложение хранит прогресс ребёнка в сценах и несколько игровых настроек в собственном хранилище на устройстве. Никто другой их не видит. При удалении приложения они удаляются.</p>
+<h2>Сетевые подключения</h2>
+<p>Игра не подключается ни к каким серверам, ни нашим, ни чужим. С устройства ничего не отправляется. Если в следующих версиях появятся новые наборы сцен, они будут загружаться с серверов Apple через App Store, как обновление приложения. В таких загрузках только картинки и звуки, и они не передают никаких персональных данных.</p>
+<h2>Отчёты о сбоях</h2>
+<p>Если в Настройках iOS вы разрешили делиться аналитикой с разработчиками, Apple может передавать нам анонимные отчёты о сбоях и производительности. Личной информации в них нет. Отключить это можно в Настройки → Конфиденциальность и безопасность → Аналитика и улучшения.</p>
+<h2>Дети</h2>
+<p>Приложение сделано для маленьких детей и для категории App Store «Дети». Оно не собирает данных, а значит, не собирает и личную информацию детей. В нём нет рекламы и покупок. Политика составлена с учётом COPPA, GDPR (включая его правила для детей) и похожих законов.</p>
+<h2>Ваш выбор и права</h2>
+<p>У нас нет персональных данных о вас и ребёнке, поэтому нам нечего показывать, исправлять, переносить или стирать. Чтобы удалить сохранённый прогресс, удалите приложение. Если вы находитесь в ЕС/ЕЭЗ, Великобритании или другом регионе с законами о защите данных, вы всё равно можете написать нам с любым вопросом.</p>
+<h2>Связь</h2><p>{DEVELOPER} · {mail()}</p>
+<p>Если вы напишете нам, мы используем ваше письмо и адрес только чтобы ответить и удаляем переписку, когда она больше не нужна.</p>
+<h2>Изменения</h2><p>Если приложение когда-нибудь изменится так, что это коснётся конфиденциальности, мы обновим эту страницу и дату выше до выхода такой версии. Мы никогда не начнём собирать данные детей.</p>"""
+
+    support_en = f"""<h1>{A} Support</h1>
+<p>{A} is a seek-and-find picture game for children from 2 on iPad and iPhone. A voice asks "Where is the cat?", your child finds the cat in a painted scene, and it peels off the paper as a puffy sticker toy to play with. Some toys work together: a kettle pours tea into a mug, a doll rides a toy train. There are no ads and no purchases.</p>
+<p><b>Contact:</b> {mail()}. We usually reply within 2 business days.</p>
+<h2>What's inside</h2><ul>
+<li>The first pack, <b>Home</b>: a kitchen, a bathroom and a nursery.</li>
+<li>Voices in English, German and Russian.</li>
+<li>Everything is inside the app, so it works without the internet.</li></ul>
+<h2>Tips for parents</h2><ul>
+<li><b>Sound:</b> the game follows silent mode. When the iPhone or iPad is silenced, the game is silent too.</li>
+<li><b>Keep your child in the app:</b> turn on <b>Guided Access</b> in Settings → Accessibility → Guided Access, open {A} and triple-click the side (or Home) button. Triple-click again and enter your code to leave.</li>
+<li><b>Screen time:</b> you can set a time limit for the app in Settings → Screen Time → App Limits.</li></ul>
+<h2>Frequently asked questions</h2>
+<p><b>There is no sound.</b><br>Turn silent mode off (with the Ring/Silent switch, the Action button or Control Center), turn the volume up, and check that the device is not connected to Bluetooth headphones or a speaker you didn't expect.</p>
+<p><b>How do I start a scene over?</b><br>Tap the button with two arrows on the shelf. The scene gets a new layout and starts again.</p>
+<p><b>How do I reset all progress?</b><br>Delete the app and install it again from the App Store. Progress is stored only on the device, so this removes it completely.</p>
+<p><b>Which devices are supported?</b><br>iPad and iPhone with iPadOS or iOS 26 or later.</p>
+<p><b>Does it collect anything about my child?</b><br>No. Read the <a href="{SITE}/peelaboo/privacy/">privacy policy</a>. Short version: no data at all.</p>
+<p><b>How were the pictures and voices made?</b><br>The scenes were illustrated with the help of AI tools, and the voices and sounds were produced with AI tools. All of it was made in advance and ships inside the app. Nothing is generated on the device, and the app never contacts an AI service.</p>
+<p><b>Is it free?</b><br>Yes. No ads, no purchases, no subscriptions.</p>
+<h2>Reporting a problem</h2>
+<p>Email {mail()} with your device model, iOS or iPadOS version and app version, and what happened.</p>"""
+
+    support_de = f"""<h1>{A} Support</h1>
+<p>{A} ist ein Suchspiel mit gemalten Bildern für Kinder ab 2 Jahren auf iPad und iPhone. Eine Stimme fragt „Wo ist die Katze?“, Ihr Kind findet die Katze in einer gemalten Szene, und sie löst sich vom Papier als bauschiges Sticker-Spielzeug, mit dem man spielen kann. Manche Spielzeuge passen zusammen: Ein Wasserkocher gießt Tee in eine Tasse, eine Puppe fährt mit der Spielzeugeisenbahn. Es gibt keine Werbung und keine Käufe.</p>
+<p><b>Kontakt:</b> {mail()}. Wir antworten in der Regel innerhalb von 2 Werktagen.</p>
+<h2>Was drin ist</h2><ul>
+<li>Das erste Paket, <b>Zuhause</b>: eine Küche, ein Badezimmer und ein Kinderzimmer.</li>
+<li>Stimmen auf Englisch, Deutsch und Russisch.</li>
+<li>Alles ist in der App enthalten, sie funktioniert also ohne Internet.</li></ul>
+<h2>Tipps für Eltern</h2><ul>
+<li><b>Ton:</b> Das Spiel folgt dem Stummmodus. Ist das iPhone oder iPad stummgeschaltet, ist auch das Spiel still.</li>
+<li><b>Damit Ihr Kind in der App bleibt:</b> Aktivieren Sie <b>Geführter Zugriff</b> unter Einstellungen → Bedienungshilfen → Geführter Zugriff, öffnen Sie {A} und drücken Sie dreimal die Seitentaste (oder Home-Taste). Zum Beenden erneut dreimal drücken und Ihren Code eingeben.</li>
+<li><b>Bildschirmzeit:</b> Unter Einstellungen → Bildschirmzeit → App-Limits können Sie ein Zeitlimit für die App festlegen.</li></ul>
+<h2>Häufige Fragen</h2>
+<p><b>Es ist kein Ton zu hören.</b><br>Schalten Sie den Stummmodus aus (mit dem Klingeln/Stumm-Schalter, der Aktionstaste oder im Kontrollzentrum), erhöhen Sie die Lautstärke und prüfen Sie, ob das Gerät nicht unbemerkt mit Bluetooth-Kopfhörern oder einem Lautsprecher verbunden ist.</p>
+<p><b>Wie fange ich eine Szene neu an?</b><br>Tippen Sie auf die Taste mit den zwei Pfeilen im Regal. Die Szene wird neu angeordnet und beginnt von vorn.</p>
+<p><b>Wie setze ich den gesamten Fortschritt zurück?</b><br>Löschen Sie die App und installieren Sie sie erneut aus dem App Store. Der Fortschritt ist nur auf dem Gerät gespeichert und wird so vollständig entfernt.</p>
+<p><b>Welche Geräte werden unterstützt?</b><br>iPad und iPhone mit iPadOS oder iOS 26 oder neuer.</p>
+<p><b>Erhebt die App Daten über mein Kind?</b><br>Nein. Lesen Sie die <a href="{SITE}/peelaboo/de/privacy/">Datenschutzerklärung</a>. Kurz gesagt: überhaupt keine Daten.</p>
+<p><b>Wie wurden die Bilder und Stimmen gemacht?</b><br>Die Szenen wurden mit Unterstützung von KI-Werkzeugen illustriert, die Stimmen und Geräusche mit KI-Werkzeugen erstellt. Alles wurde vorab gemacht und ist in der App enthalten. Auf dem Gerät wird nichts erzeugt, und die App verbindet sich mit keinem KI-Dienst.</p>
+<p><b>Ist die App kostenlos?</b><br>Ja. Keine Werbung, keine Käufe, keine Abos.</p>
+<h2>Problem melden</h2>
+<p>Schreiben Sie an {mail()} mit Gerätemodell, iOS- oder iPadOS-Version, App-Version und einer Beschreibung, was passiert ist.</p>"""
+
+    support_ru = f"""<h1>Поддержка {A}</h1>
+<p>{A} — игра-искалка с рисованными картинками для детей от 2 лет на iPad и iPhone. Голос спрашивает «Где кот?», ребёнок находит кота на рисованной сцене, и тот отклеивается от бумаги объёмной игрушкой-наклейкой, с которой можно играть. Некоторые игрушки сочетаются: чайник наливает чай в кружку, кукла катается на игрушечном поезде. Нет рекламы и покупок.</p>
+<p><b>Связь:</b> {mail()}. Обычно отвечаем в течение 2 рабочих дней.</p>
+<h2>Что внутри</h2><ul>
+<li>Первый набор, <b>«Дом»</b>: кухня, ванная и детская.</li>
+<li>Голоса на английском, немецком и русском.</li>
+<li>Всё находится внутри приложения, поэтому интернет не нужен.</li></ul>
+<h2>Советы родителям</h2><ul>
+<li><b>Звук:</b> игра слушается бесшумного режима. Если iPhone или iPad в бесшумном режиме, игра тоже молчит.</li>
+<li><b>Чтобы ребёнок не вышел из приложения,</b> включите <b>Гид-доступ</b> в Настройки → Универсальный доступ → Гид-доступ, откройте {A} и трижды нажмите боковую кнопку (или «Домой»). Чтобы выйти, снова трижды нажмите и введите код.</li>
+<li><b>Экранное время:</b> ограничение на приложение можно задать в Настройки → Экранное время → Лимиты приложений.</li></ul>
+<h2>Частые вопросы</h2>
+<p><b>Нет звука.</b><br>Выключите бесшумный режим (переключателем «Звонок/Бесшумно», кнопкой действия или в Пункте управления), прибавьте громкость и проверьте, не подключены ли Bluetooth-наушники или колонка.</p>
+<p><b>Как начать сцену заново?</b><br>Нажмите кнопку с двумя стрелками на полке. Предметы на сцене расставятся по-новому, и она начнётся сначала.</p>
+<p><b>Как сбросить весь прогресс?</b><br>Удалите приложение и установите его снова из App Store. Прогресс хранится только на устройстве, так что он удалится полностью.</p>
+<p><b>На каких устройствах работает?</b><br>На iPad и iPhone с iPadOS или iOS 26 и новее.</p>
+<p><b>Собирает ли оно что-нибудь о ребёнке?</b><br>Нет. Прочитайте <a href="{SITE}/peelaboo/ru/privacy/">политику конфиденциальности</a>. Коротко: никаких данных.</p>
+<p><b>Как сделаны картинки и голоса?</b><br>Сцены нарисованы с помощью ИИ-инструментов, голоса и звуки тоже созданы ИИ-инструментами. Всё это сделано заранее и входит в приложение. На устройстве ничего не генерируется, и приложение не обращается ни к каким ИИ-сервисам.</p>
+<p><b>Это бесплатно?</b><br>Да. Без рекламы, покупок и подписок.</p>
+<h2>Сообщить о проблеме</h2>
+<p>Напишите на {mail()} модель устройства, версию iOS или iPadOS и версию приложения, и что произошло.</p>"""
+
+    titles = {"en": (f"{A} Privacy Policy", f"{A} Support"),
+              "de": (f"Datenschutzerklärung für {A}", f"{A} Support"),
+              "ru": (f"Политика конфиденциальности {A}", f"Поддержка {A}")}
+    bodies = {"en": (privacy_en, support_en), "de": (privacy_de, support_de), "ru": (privacy_ru, support_ru)}
+    for lang in langs:
+        folder = "peelaboo" + ("" if lang == "en" else f"/{lang}")
+        page(f"{folder}/privacy", lang, titles[lang][0], bodies[lang][0], "peelaboo", "privacy", langs)
+        page(f"{folder}/support", lang, titles[lang][1], bodies[lang][1], "peelaboo", "support", langs)
+
+
 def home():
     items = "".join(f'<li><a href="/{slug}/support/">{e(name)}</a> <span class="mut">— {e(desc["en"])}</span></li>'
                     for slug, name, desc in APPS)
@@ -476,6 +622,7 @@ if __name__ == "__main__":
     lockbar()
     couchdial()
     robocat()
+    peelaboo()
     home()
     (ROOT / ".nojekyll").write_text("")
     print("built")
